@@ -21,7 +21,6 @@ workflows:
           echo "$CERT_P12_BASE64" | base64 -d > cert.p12
           ls -la cert.p12
           file cert.p12
-          # Try multiple passwords
           for pwd in "1" "" "password" "1234"; do
             echo "Trying password: '$pwd'"
             if security import cert.p12 -k login.keychain -P "$pwd" -T /usr/bin/codesign -A 2>&1; then
@@ -32,8 +31,16 @@ workflows:
           security set-key-partition-list -S apple-tool:,apple:,codesign: login.keychain
       - name: Install provisioning profile from env
         script: |
+          set -euo pipefail
           echo "$PROFILE_BASE64" | base64 -d > profile.mobileprovision
-          UUID=$(security cms -D -i profile.mobileprovision | /usr/libexec/PlistBuddy -c "Print :UUID" /dev/stdin)
+          ls -la profile.mobileprovision
+          file profile.mobileprovision
+          UUID=$(security cms -D -i profile.mobileprovision 2>/dev/null | /usr/libexec/PlistBuddy -c "Print :UUID" /dev/stdin 2>/dev/null || echo "")
+          if [ -z "$UUID" ]; then
+            echo "Failed to extract UUID from profile"
+            exit 1
+          fi
+          echo "Profile UUID: $UUID"
           mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
           cp profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/$UUID.mobileprovision
       - name: Install xcodegen
