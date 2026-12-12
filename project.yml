@@ -90,3 +90,8 @@ schemes:
       config: Release
     profile:
       config: Release
+
+workspace:
+  name: MDVinylClone
+  projects:
+    - MDVinylClone.xcodeproj
