@@ -1,0 +1,23 @@
+name: Simple Build Test
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app
+      - name: Install xcodegen
+        run: brew install xcodegen
+      - name: Generate project
+        run: |
+          cd MDVinylClone
+          xcodegen generate
+      - name: List files
+        run: ls -la MDVinylClone/
