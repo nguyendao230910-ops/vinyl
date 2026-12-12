@@ -4,6 +4,8 @@ workflows:
     max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
+      groups:
+        - cert
       vars:
         APPLE_TEAM_ID: "88UVBB3WZC"
         PROVISIONING_PROFILE_UUID: "4496eade-ad7c-4914-8289-7f1452e10aaf"
@@ -14,6 +16,16 @@ workflows:
           security default-keychain -s build.keychain
           security unlock-keychain -p "" build.keychain
           security set-key-partition-list -S apple-tool:,apple: -k "" build.keychain
+      - name: Install certificate from env
+        script: |
+          echo "$CERT_P12_BASE64" | base64 -d > cert.p12
+          security import cert.p12 -k build.keychain -P "$CERT_PASSWORD" -T /usr/bin/codesign
+      - name: Install provisioning profile from env
+        script: |
+          echo "$PROFILE_BASE64" | base64 -d > profile.mobileprovision
+          UUID=$(security cms -D -i profile.mobileprovision | /usr/libexec/PlistBuddy -c "Print :UUID" /dev/stdin)
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          cp profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/$UUID.mobileprovision
       - name: Install xcodegen
         script: brew install xcodegen
       - name: Generate project
