@@ -35,9 +35,12 @@ workflows:
           echo "$PROFILE_BASE64" | base64 -d > profile.mobileprovision
           ls -la profile.mobileprovision
           file profile.mobileprovision
-          UUID=$(security cms -D -i profile.mobileprovision 2>/dev/null | /usr/libexec/PlistBuddy -c "Print :UUID" /dev/stdin 2>/dev/null || echo "")
+          # Use security cms to decode, then plutil to extract UUID
+          security cms -D -i profile.mobileprovision > profile.plist
+          UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" profile.plist 2>/dev/null || echo "")
           if [ -z "$UUID" ]; then
             echo "Failed to extract UUID from profile"
+            cat profile.plist
             exit 1
           fi
           echo "Profile UUID: $UUID"
