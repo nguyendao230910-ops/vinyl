@@ -18,8 +18,10 @@ workflows:
           security set-keychain-settings -lut 7200 build.keychain
       - name: Install certificate from env
         script: |
+          set -euo pipefail
           echo "$CERT_P12_BASE64" | base64 -d > cert.p12
-          security import cert.p12 -k build.keychain -P "$CERT_PASSWORD" -T /usr/bin/codesign -A
+          # Try with password "1" (from pass.txt)
+          security import cert.p12 -k build.keychain -P "1" -T /usr/bin/codesign -A
           security set-key-partition-list -S apple-tool:,apple:,codesign: -k "buildpass" build.keychain
       - name: Install provisioning profile from env
         script: |
