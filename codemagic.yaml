@@ -64,17 +64,30 @@ workflows:
           set -euo pipefail
           echo "=== Workspace files ==="
           find . -name "*.xcworkspace" -o -name "*.xcodeproj" | head -20
-          if [ ! -d "MDVinylClone.xcworkspace" ]; then
-            echo "ERROR: Workspace not found"
+
+          # Check for standalone workspace
+          if [ -d "MDVinylClone.xcworkspace" ]; then
+            WORKSPACE="MDVinylClone.xcworkspace"
+            echo "Found standalone workspace: $WORKSPACE"
+          elif [ -d "MDVinylClone.xcodeproj/project.xcworkspace" ]; then
+            WORKSPACE="MDVinylClone.xcodeproj/project.xcworkspace"
+            echo "Found internal workspace: $WORKSPACE"
+          else
+            echo "ERROR: No workspace found"
             exit 1
           fi
-          echo "Workspace found at MDVinylClone.xcworkspace"
+
           # List available schemes
-          xcodebuild -workspace MDVinylClone.xcworkspace -list
+          xcodebuild -workspace "$WORKSPACE" -list
+
+          # Export WORKSPACE for next step
+          echo "WORKSPACE=$WORKSPACE" >> $HOME/env.sh
       - name: Build Archive
         script: |
           set -euo pipefail
-          xcodebuild -workspace MDVinylClone.xcworkspace \
+          source $HOME/env.sh
+          echo "Using workspace: $WORKSPACE"
+          xcodebuild -workspace "$WORKSPACE" \
             -scheme MDVinylClone \
             -configuration Debug \
             -archivePath build/MDVinylClone.xcarchive \
