@@ -43,6 +43,9 @@ workflows:
             exit 1
           fi
           echo "Profile UUID: $UUID"
+          if [ "$UUID" != "$PROVISIONING_PROFILE_UUID" ]; then
+            echo "WARNING: Profile UUID ($UUID) does not match expected ($PROVISIONING_PROFILE_UUID)"
+          fi
           mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
           cp profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/$UUID.mobileprovision
       - name: Install xcodegen
@@ -56,16 +59,21 @@ workflows:
           echo "=== Generated files ==="
           find . -name "*.xcworkspace" -o -name "*.xcodeproj" | head -20
           ls -la
-      - name: Build Archive
+      - name: Verify workspace and scheme
         script: |
+          set -euo pipefail
           echo "=== Workspace files ==="
           find . -name "*.xcworkspace" -o -name "*.xcodeproj" | head -20
-          if [ -d "MDVinylClone.xcworkspace" ]; then
-            echo "Workspace found at MDVinylClone.xcworkspace"
-          else
+          if [ ! -d "MDVinylClone.xcworkspace" ]; then
             echo "ERROR: Workspace not found"
             exit 1
           fi
+          echo "Workspace found at MDVinylClone.xcworkspace"
+          # List available schemes
+          xcodebuild -workspace MDVinylClone.xcworkspace -list
+      - name: Build Archive
+        script: |
+          set -euo pipefail
           xcodebuild -workspace MDVinylClone.xcworkspace \
             -scheme MDVinylClone \
             -configuration Debug \
@@ -78,6 +86,7 @@ workflows:
             archive
       - name: Create ExportOptions.plist
         script: |
+          set -euo pipefail
           /usr/libexec/PlistBuddy -c "Clear dict" ExportOptions.plist 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :method string development" ExportOptions.plist
           /usr/libexec/PlistBuddy -c "Add :teamID string $APPLE_TEAM_ID" ExportOptions.plist
@@ -88,6 +97,7 @@ workflows:
           /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:com.cain.vinyl.MDVinylWidget string $PROVISIONING_PROFILE_UUID" ExportOptions.plist
       - name: Export IPA
         script: |
+          set -euo pipefail
           xcodebuild -exportArchive \
             -archivePath build/MDVinylClone.xcarchive \
             -exportPath build \
