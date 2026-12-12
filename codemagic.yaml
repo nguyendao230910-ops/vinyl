@@ -50,12 +50,14 @@ workflows:
       - name: Generate project
         script: |
           ls -la project.yml
-          xcodegen generate --spec project.yml
-          ls -la *.xcworkspace
-          ls -la *.xcodeproj
+          xcodegen generate --spec project.yml --verbose
+          echo "=== Generated files ==="
+          find . -name "*.xcworkspace" -o -name "*.xcodeproj" | head -20
+          ls -la
       - name: Build Archive
         script: |
-          ls -la *.xcworkspace
+          echo "=== Workspace files ==="
+          find . -name "*.xcworkspace" -o -name "*.xcodeproj" | head -20
           xcodebuild -workspace MDVinylClone.xcworkspace \
             -scheme MDVinylClone \
             -configuration Debug \
