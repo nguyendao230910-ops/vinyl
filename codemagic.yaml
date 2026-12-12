@@ -34,7 +34,7 @@ workflows:
             PROVISIONING_PROFILE_SPECIFIER="$PROVISIONING_PROFILE_UUID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             archive
-      - name: Export IPA
+      - name: Create ExportOptions.plist
         script: |
           cd MDVinylClone
           cat > ExportOptions.plist << 'EOF'
@@ -60,6 +60,9 @@ workflows:
 </dict>
 </plist>
 EOF
+      - name: Export IPA
+        script: |
+          cd MDVinylClone
           xcodebuild -exportArchive \
             -archivePath build/MDVinylClone.xcarchive \
             -exportPath build \
