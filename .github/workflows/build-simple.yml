@@ -11,8 +11,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_15.4.app
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: List Xcode
+        run: ls -la /Applications/Xcode*.app
       - name: Install xcodegen
         run: brew install xcodegen
       - name: Generate project
