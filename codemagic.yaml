@@ -35,7 +35,6 @@ workflows:
           echo "$PROFILE_BASE64" | base64 -d > profile.mobileprovision
           ls -la profile.mobileprovision
           file profile.mobileprovision
-          # Use security cms to decode, then plutil to extract UUID
           security cms -D -i profile.mobileprovision > profile.plist
           UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" profile.plist 2>/dev/null || echo "")
           if [ -z "$UUID" ]; then
@@ -50,8 +49,7 @@ workflows:
         script: brew install xcodegen
       - name: Generate project
         script: |
-          cd MDVinylClone
-          xcodegen generate
+          xcodegen generate --spec project.yml
       - name: Build Archive
         script: |
           cd MDVinylClone
