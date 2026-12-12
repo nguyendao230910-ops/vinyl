@@ -51,7 +51,7 @@ workflows:
         script: |
           set -euo pipefail
           ls -la project.yml
-          xcodegen generate --spec project.yml --verbose 2>&1
+          xcodegen generate --spec project.yml
           echo "=== xcodegen exit code: $? ==="
           echo "=== Generated files ==="
           find . -name "*.xcworkspace" -o -name "*.xcodeproj" | head -20
