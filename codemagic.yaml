@@ -52,7 +52,6 @@ workflows:
           xcodegen generate --spec project.yml
       - name: Build Archive
         script: |
-          cd MDVinylClone
           xcodebuild -workspace MDVinylClone.xcworkspace \
             -scheme MDVinylClone \
             -configuration Debug \
@@ -65,7 +64,6 @@ workflows:
             archive
       - name: Create ExportOptions.plist
         script: |
-          cd MDVinylClone
           /usr/libexec/PlistBuddy -c "Clear dict" ExportOptions.plist 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :method string development" ExportOptions.plist
           /usr/libexec/PlistBuddy -c "Add :teamID string $APPLE_TEAM_ID" ExportOptions.plist
@@ -76,10 +74,9 @@ workflows:
           /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:com.cain.vinyl.MDVinylWidget string $PROVISIONING_PROFILE_UUID" ExportOptions.plist
       - name: Export IPA
         script: |
-          cd MDVinylClone
           xcodebuild -exportArchive \
             -archivePath build/MDVinylClone.xcarchive \
             -exportPath build \
             -exportOptionsPlist ExportOptions.plist
     artifacts:
-      - MDVinylClone/build/MDVinylClone.ipa
+      - build/MDVinylClone.ipa
