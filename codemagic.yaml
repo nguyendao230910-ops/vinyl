@@ -17,18 +17,30 @@ workflows:
           security set-keychain-settings -lut 7200 login.keychain
       - name: Clean keychain
         script: |
-          # Remove any existing certs/profiles for our bundle IDs
           security delete-identity -Z "88UVBB3WZC" login.keychain 2>/dev/null || true
           rm -f ~/Library/MobileDevice/Provisioning\ Profiles/4496eade-ad7c-4914-8289-7f1452e10aaf.mobileprovision 2>/dev/null || true
       - name: Install certificate from env
         script: |
           set -euo pipefail
+          # Decode and verify
           echo "$CERT_P12_BASE64" | base64 -d > cert.p12
           ls -la cert.p12
           file cert.p12
-          # Import with all permissions
-          security import cert.p12 -k login.keychain -P "1" -T /usr/bin/codesign -T /usr/bin/security -A
-          # Verify certificate
+
+          # Try with known password "1"
+          echo "Trying password: '1'"
+          if security import cert.p12 -k login.keychain -P "1" -T /usr/bin/codesign -T /usr/bin/security -A 2>&1; then
+            echo "SUCCESS with password: '1'"
+          else
+            echo "FAILED with password '1', trying empty..."
+            if security import cert.p12 -k login.keychain -P "" -T /usr/bin/codesign -T /usr/bin/security -A 2>&1; then
+              echo "SUCCESS with empty password"
+            else
+              echo "All password attempts failed"
+              exit 1
+            fi
+          fi
+          # Verify certificate was imported
           security find-identity -v -p codesigning login.keychain
           security set-key-partition-list -S apple-tool:,apple:,codesign: login.keychain
       - name: Install provisioning profile from env
