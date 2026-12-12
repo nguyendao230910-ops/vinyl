@@ -64,6 +64,9 @@ jobs:
             archive
 
       - name: Create ExportOptions.plist
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PROFILE_UUID: ${{ env.PROVISIONING_PROFILE_UUID }}
         run: |
           cd MDVinylClone
           cat > ExportOptions.plist << 'ENDOFPLIST'
@@ -74,7 +77,7 @@ jobs:
     <key>method</key>
     <string>development</string>
     <key>teamID</key>
-    <string>${{ secrets.APPLE_TEAM_ID }}</string>
+    <string>${TEAM_ID}</string>
     <key>compileBitcode</key>
     <false/>
     <key>signingStyle</key>
@@ -82,9 +85,9 @@ jobs:
     <key>provisioningProfiles</key>
     <dict>
         <key>com.cain.vinyl</key>
-        <string>${PROVISIONING_PROFILE_UUID}</string>
+        <string>${PROFILE_UUID}</string>
         <key>com.cain.vinyl.MDVinylWidget</key>
-        <string>${PROVISIONING_PROFILE_UUID}</string>
+        <string>${PROFILE_UUID}</string>
     </dict>
 </dict>
 </plist>
