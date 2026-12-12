@@ -21,7 +21,14 @@ workflows:
           echo "$CERT_P12_BASE64" | base64 -d > cert.p12
           ls -la cert.p12
           file cert.p12
-          security import cert.p12 -k login.keychain -P "1" -T /usr/bin/codesign -A
+          # Try multiple passwords
+          for pwd in "1" "" "password" "1234"; do
+            echo "Trying password: '$pwd'"
+            if security import cert.p12 -k login.keychain -P "$pwd" -T /usr/bin/codesign -A 2>&1; then
+              echo "SUCCESS with password: '$pwd'"
+              break
+            fi
+          done
           security set-key-partition-list -S apple-tool:,apple:,codesign: login.keychain
       - name: Install provisioning profile from env
         script: |
