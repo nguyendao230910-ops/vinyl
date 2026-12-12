@@ -49,8 +49,10 @@ workflows:
         script: brew install xcodegen
       - name: Generate project
         script: |
+          set -euo pipefail
           ls -la project.yml
-          xcodegen generate --spec project.yml --verbose
+          xcodegen generate --spec project.yml --verbose 2>&1
+          echo "=== xcodegen exit code: $? ==="
           echo "=== Generated files ==="
           find . -name "*.xcworkspace" -o -name "*.xcodeproj" | head -20
           ls -la
@@ -58,6 +60,12 @@ workflows:
         script: |
           echo "=== Workspace files ==="
           find . -name "*.xcworkspace" -o -name "*.xcodeproj" | head -20
+          if [ -d "MDVinylClone.xcworkspace" ]; then
+            echo "Workspace found at MDVinylClone.xcworkspace"
+          else
+            echo "ERROR: Workspace not found"
+            exit 1
+          fi
           xcodebuild -workspace MDVinylClone.xcworkspace \
             -scheme MDVinylClone \
             -configuration Debug \
