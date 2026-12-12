@@ -49,9 +49,13 @@ workflows:
         script: brew install xcodegen
       - name: Generate project
         script: |
+          ls -la project.yml
           xcodegen generate --spec project.yml
+          ls -la *.xcworkspace
+          ls -la *.xcodeproj
       - name: Build Archive
         script: |
+          ls -la *.xcworkspace
           xcodebuild -workspace MDVinylClone.xcworkspace \
             -scheme MDVinylClone \
             -configuration Debug \
