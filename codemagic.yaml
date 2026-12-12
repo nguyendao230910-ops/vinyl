@@ -36,29 +36,14 @@ workflows:
       - name: Create ExportOptions.plist
         script: |
           cd MDVinylClone
-          cat > ExportOptions.plist << 'EOF'
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>method</key>
-    <string>development</string>
-    <key>teamID</key>
-    <string>$APPLE_TEAM_ID</string>
-    <key>compileBitcode</key>
-    <false/>
-    <key>signingStyle</key>
-    <string>manual</string>
-    <key>provisioningProfiles</key>
-    <dict>
-        <key>com.cain.vinyl</key>
-        <string>$PROVISIONING_PROFILE_UUID</string>
-        <key>com.cain.vinyl.MDVinylWidget</key>
-        <string>$PROVISIONING_PROFILE_UUID</string>
-    </dict>
-</dict>
-</plist>
-EOF
+          /usr/libexec/PlistBuddy -c "Clear dict" ExportOptions.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :method string development" ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Add :teamID string $APPLE_TEAM_ID" ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Add :compileBitcode bool false" ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Add :signingStyle string manual" ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles dict" ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:com.cain.vinyl string $PROVISIONING_PROFILE_UUID" ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:com.cain.vinyl.MDVinylWidget string $PROVISIONING_PROFILE_UUID" ExportOptions.plist
       - name: Export IPA
         script: |
           cd MDVinylClone
