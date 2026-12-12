@@ -15,12 +15,12 @@ workflows:
           security create-keychain -p "buildpass" build.keychain
           security default-keychain -s build.keychain
           security unlock-keychain -p "buildpass" build.keychain
-          security set-keychain-settings -t 3600 -l build.keychain
-          security set-key-partition-list -S apple-tool:,apple: -k "buildpass" build.keychain
+          security set-keychain-settings -lut 7200 build.keychain
       - name: Install certificate from env
         script: |
           echo "$CERT_P12_BASE64" | base64 -d > cert.p12
           security import cert.p12 -k build.keychain -P "$CERT_PASSWORD" -T /usr/bin/codesign -A
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -k "buildpass" build.keychain
       - name: Install provisioning profile from env
         script: |
           echo "$PROFILE_BASE64" | base64 -d > profile.mobileprovision
