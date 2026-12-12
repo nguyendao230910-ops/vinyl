@@ -10,19 +10,19 @@ workflows:
         APPLE_TEAM_ID: "88UVBB3WZC"
         PROVISIONING_PROFILE_UUID: "4496eade-ad7c-4914-8289-7f1452e10aaf"
     scripts:
-      - name: Setup keychain
+      - name: Setup login keychain
         script: |
-          security create-keychain -p "buildpass" build.keychain
-          security default-keychain -s build.keychain
-          security unlock-keychain -p "buildpass" build.keychain
-          security set-keychain-settings -lut 7200 build.keychain
+          security default-keychain -s login.keychain
+          security unlock-keychain login.keychain
+          security set-keychain-settings -lut 7200 login.keychain
       - name: Install certificate from env
         script: |
           set -euo pipefail
           echo "$CERT_P12_BASE64" | base64 -d > cert.p12
-          # Try with password "1" (from pass.txt)
-          security import cert.p12 -k build.keychain -P "1" -T /usr/bin/codesign -A
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -k "buildpass" build.keychain
+          ls -la cert.p12
+          file cert.p12
+          security import cert.p12 -k login.keychain -P "1" -T /usr/bin/codesign -A
+          security set-key-partition-list -S apple-tool:,apple:,codesign: login.keychain
       - name: Install provisioning profile from env
         script: |
           echo "$PROFILE_BASE64" | base64 -d > profile.mobileprovision
